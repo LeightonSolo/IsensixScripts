@@ -5,7 +5,7 @@
 // ==UserScript==
 // @name         Calibration Capture - Send to Visualizer Database
 // @namespace    https://github.com/LeightonSolo/IsensixScripts
-// @version      3.6
+// @version      3.65
 // @description  Capture Isensix calibration and Live View data for the dashboard database.
 // @author       Leighton Solomon
 // @match        https://*/guardian/calibration/calsensor.php*
@@ -1016,6 +1016,7 @@ function scrapeArmsIseRep(server, table) {
   }) {
     const lid = sensorCard.querySelector('.lid');
     const lidText = getCleanText(lid);
+    const cpAddress = getLiveViewCpAddress(lidText);
     const typeCode = lidText?.match(/\b(RE|RM|SC|TC|HU|DP(?:\.25)?|BIN|O2)\s*$/i)?.[1];
     const accessPointTitle = sensorCard.querySelector('.lid [title^="AP "]')?.title;
     const status = getLiveViewStatus(reading, statusContainer);
@@ -1027,10 +1028,23 @@ function scrapeArmsIseRep(server, table) {
     if (sensorName?.trim()) record.sensor_name = sensorName.trim();
     if (zone?.trim()) record.zone = normalizeLiveViewZoneName(zone);
     if (typeCode) record.sensor_type = normalizeType(typeCode);
+    if (cpAddress) record.cp_address = cpAddress;
     if (accessPointTitle) record.access_point = accessPointTitle.replace(/^AP\s+/i, '').trim();
     record.quality = getLiveViewQuality(reading, statusContainer);
     if (status) record.status = status;
     return record;
+  }
+
+  function getLiveViewCpAddress(lidText) {
+    if (!lidText) return null;
+
+    // Guardian 2.1/3.0: 26.d7.b3 -- RE / 65.2C.28 RE
+    const dottedAddress = lidText.match(/\b[0-9a-f]{2}(?:\.[0-9a-f]{2}){2}\b/i)?.[0];
+    if (dottedAddress) return dottedAddress;
+
+    // Older Guardian/ARMS live views display the numeric CP address before
+    // the separator and sensor type: 26334 -- RE / 27156 SC.
+    return lidText.match(/\b\d+\b(?=\s*(?:--)?\s*(?:RE|RM|SC|TC|HU|DP(?:\.25)?|BIN|O2)\b)/i)?.[0] || null;
   }
 
   function getLiveViewSensorId(element) {
