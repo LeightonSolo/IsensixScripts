@@ -29,6 +29,8 @@
 //:::::.\::::::::.\::::::::.\  Leighton's Tools \::::::::.\::::::::.\::::::::.\
 //'      `--'      `--'      `--'      `--'      `--'      `--'      `--'      `
 
+(async function () {
+
 let arms = 0;
     try { //determine if the system is ARMS or Guardian
         if(document.getElementsByClassName("headline2")[0].innerHTML == "(Advanced Remote Monitoring System)"){
@@ -78,7 +80,6 @@ let threePoint0 = false;
         if(arms == 1){
             dropdown = document.querySelector("body > form > table > tbody > tr:nth-child(5) > td > table > tbody > tr:nth-child(1) > td > select");
         }
-        // Verify-only sensors have no calibration certificate selector.
         if(!dropdown){
             console.log("No calibration certificate selector found; skipping certificate selection.");
             return;
@@ -884,5 +885,7 @@ async function autofillCertificateData(certKey) {
 
 // Ensure this function is available in global scope
 window.autofillCertificateData = autofillCertificateData;
+
+})();
 
 })();

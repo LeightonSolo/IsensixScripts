@@ -162,7 +162,6 @@ function createTable(append, addresses, names, certs, times) {
                 selectedOption = dropdown?.options?.[dropdown.selectedIndex];
 
                 const tempCert = selectedOption?.text;
-
                 if (!tempCert) return;
 
                 GM.setValue("tempCert", tempCert);

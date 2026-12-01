@@ -89,9 +89,6 @@
         serialObj.style.color="#ff0000";
     }
 
-    // Verify-only sensors do not have an offset field.  Some older ARMS
-    // installations also use a numeric serial, so the Verify button is the
-    // reliable page-level signal when the serial cannot identify the type.
     const verifyButton = Array.from(document.getElementsByName("submit"))
         .find(button => button.value.trim().toLowerCase() === "verify");
     const verifyOnlyPage = Boolean(verifyButton) || !document.getElementsByName("newoffset")[0];
