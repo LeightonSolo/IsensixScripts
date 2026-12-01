@@ -1,0 +1,217 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<!-- saved from url=(0057)https://ics1.ca.isensix.com:7120/arms/admin/sensorcal.php -->
+<html><head><meta http-equiv="Content-Type" content="text/html; charset=windows-1252">
+
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link rel="SHORTCUT ICON" href="https://ics1.ca.isensix.com:7120/arms/images/arms2.ico">
+<title>Calibrate Sensor [CO2 Incubator A (CO2)]</title>
+<link rel="stylesheet" href="./arms verify only calibration page_files/armsbase.css" type="text/css">
+<link rel="stylesheet" href="./arms verify only calibration page_files/arms3.css" type="text/css">
+
+<style type="text/css">
+th.sinfoname
+{
+    text-align:left;
+    width:40%;
+    white-space:nowrap;
+    padding-left:5px;
+    padding-right:5px;
+}
+th.sinfodesc
+{
+    text-align:left;
+    white-space:nowrap;
+    padding-left:5px;
+    padding-right:5px;
+}
+td.nowrap
+{
+    white-space:nowrap;
+}
+</style>
+
+<script type="text/javascript">
+function validateReplace(obj)
+{
+    //var ret = true;
+    var frm = obj.form;
+    var sn = frm.sensor_sn.value;
+    //var offs = frm.newoffset.value;
+
+    if (sn == null || sn == '') {
+        alert('Sensor Serial Number Required');
+        //ret = false;
+        return false;
+    }
+
+    if (typeof(frm.newoffset) != 'undefined') {
+        var offs = frm.newoffset.value;
+        if (offs == null || offs == '') {
+            alert('Sensor Offset Required');
+            //ret = false;
+            return false;
+        }
+    }
+	
+    //return ret;
+    return true;
+}
+</script>
+<script type="text/javascript">
+<!--
+var countdown = 900;
+function refresh()
+{
+	countdown--;
+  var o = document.getElementById('counter');
+  if (o) {
+      var d = new Date(countdown*1000);
+      var secs = (d.getSeconds() < 10) ? '0' + d.getSeconds() : d.getSeconds();  		o.innerHTML = d.getMinutes()+':'+secs;  }
+  if (countdown <= 0) {
+    countdown = 900;
+    window.navigate('/arms/');
+  }
+}
+setInterval('refresh()', 1000);
+//-->
+</script>
+<meta http-equiv="imagetoolbar" content="no">
+</head>
+<body>
+<table width="100%" cellspacing="0" cellpadding="0" border="0">
+  <tbody><tr>
+    <td align="center" valign="middle" width="194">
+<img alt="Isensix, Inc." width="182" height="68" src="./arms verify only calibration page_files/isilogo.png">    </td>
+    <td width="60" nowrap="">&nbsp;</td>
+    <td width="100%" valign="top">
+      <table width="100%" cellspacing="0" cellpadding="0" border="0">
+		  <tbody><tr>
+          <td height="44" valign="top">
+            <div class="headline1">ARMS<sup>TM</sup></div>
+            <div class="headline2">(Advanced Remote Monitoring System)</div>
+          </td>
+        </tr>
+        <tr>
+          <td colspan="3" class="headline3" height="22" valign="bottom">
+Calibrate Sensor [CO2 Incubator A (CO2)]          </td>
+        </tr>
+      </tbody></table>
+    </td>
+			<td valign="bottom" width="80">
+				<table width="125" align="right" cellspacing="2" cellpadding="2" border="0">
+					<tbody><tr>
+						<td nowrap="" align="right">
+<span class="headerbutton"><a href="javascript:window.history.back();">Back</a></span>
+ | <span class="headerbutton"><a href="https://ics1.ca.isensix.com:7120/arms/index.php">HOME</a></span>
+ | <span class="headerbutton"><a href="javascript:window.history.forward();">Fwd</a></span>
+                      </td>
+				    </tr>
+					<tr>
+                    <td class="headerbutton" align="right">
+<span class="headerbutton"><a href="https://ics1.ca.isensix.com:7120/arms/feedback.php?thisurl=%2Farms%2Fadmin%2Fsensorcal.php">Feedback</a></span>
+ | <span class="headerbutton"><a href="https://ics1.ca.isensix.com:7120/arms/logout.php">Sign Off</a></span>
+                    </td>
+					</tr>
+					<tr>
+<td align="right">
+<span class="headerbutton"><a href="https://ics1.ca.isensix.com:7120/arms/map.php?su=1">Map</a></span>
+ | <span class="headerbutton"><a href="https://ics1.ca.isensix.com:7120/arms/usersettings.php?page=%2Farms%2Fadmin%2Fsensorcal.php">Prefs</a></span>
+</td>
+					</tr>
+                  <tr>
+                    <td class="headerbutton" align="right">
+<span class="headerbutton"><a href="https://ics1.ca.isensix.com:7120/arms/backup.php">Backup</a></span>
+ | <span class="headerbutton"><a href="javascript:print();">Print</a></span>
+                    </td>
+                  </tr>
+					<tr>
+						<td class="headerbutton" align="right">&nbsp;</td>
+					</tr>
+				</tbody></table>
+			</td>
+		</tr>
+	</tbody></table>
+<table border="0" width="100%" cellpadding="0" cellspacing="0">
+  <tbody><tr>
+    <td width="100%">
+    </td>
+  </tr>
+</tbody></table>
+<form method="post" action="https://ics1.ca.isensix.com:7120/arms/admin/sensorcal.php" name="calform">
+<table width="100%" border="0" cellspacing="0" cellpadding="1">
+  <tbody><tr>
+    <td class="menubar" style="padding-left:8px;padding-top:2px;padding-bottom: 3px;" colspan="5">
+      <div style="text-align:left; width:75%; float:left;"> Mon, Nov 30, 2026 19:45:22&nbsp;Isensix Tech</div>
+      <div style="text-align:right; width:25%; float:right;"> St. John's Hospital&nbsp;</div>
+    </td>
+  </tr>
+  <tr>
+    <td style="padding-top:5px; padding-bottom:15px;">
+    <table style="empty-cells:show;" width="\&quot;40%\&quot;" border="1" cellspacing="0" cellpadding="1">
+      <tbody><tr>
+        <th colspan="2">
+          Sensor Calibration (Verify Only)        </th>
+      </tr> <tr>
+        <th class="sinfoname">Sensor Name</th>
+        <th class="sinfodesc">
+          CO2 Incubator A (CO2)        </th>
+      </tr> <tr>
+        <th class="sinfoname">Zone Name</th>
+        <th class="sinfodesc">
+          Microbiology        </th>
+      </tr> <tr>
+        <th class="sinfoname">CP Address</th>
+        <th class="sinfodesc">
+          8335        </th>
+      </tr> <tr>
+        <th class="sinfoname">Sensor Serial</th>
+        <th class="sinfodesc" style="color: rgb(255, 0, 0);">
+          614635         &nbsp; &nbsp; Sensor Type Detected: UNKNOWN FROM SERIAL  &nbsp; &nbsp; &nbsp; Allowed Offset: ?</th>
+      </tr>
+    </tbody></table>
+        </td>
+  </tr>
+  <tr>
+    <td class="nowrap">
+    <input type="submit" name="submit" value="Cancel">
+    <input type="submit" name="submit" value="Replace Sensor">
+    <input type="submit" name="submit" value="Verify">
+        </td>
+  </tr>
+  <tr><td>
+<table border="0" cellspacing="0" cellpadding="5">
+  <tbody><tr> <td><br>
+  </td>
+ </tr><tr>
+    <td>
+      <b>Enter a comment here</b><br>
+      <textarea cols="60" rows="10" name="comment" wrap="soft" title="Enter a comment here"></textarea>
+    </td><td>&nbsp;</td><td valign="top">
+      <b>Canned Messages</b><br>
+<input type="checkbox" name="cmsg[1]"><span style="color: rgb(30, 126, 52) !important; font-weight: bold !important;">&nbsp;&nbsp;Proper functionality has been verified.</span><br>
+<input type="checkbox" name="cmsg[2]"><span style="color: rgb(189, 33, 48) !important; font-weight: bold !important;">&nbsp;&nbsp;Sensor failed calibration/verification, needs to be replaced.</span><br>
+<input type="checkbox" name="cmsg[6]"><span style="color: rgb(211, 158, 0) !important; font-weight: bold !important;">&nbsp;&nbsp;Replaced sensor.</span><br>
+    </td>
+  </tr>
+</tbody></table>
+  </td></tr>
+</tbody></table>
+<input type="hidden" name="id" value="76">
+<input type="hidden" name="uid" value="19">
+<input type="hidden" name="uname" value="Isensix Tech">
+<input type="hidden" name="oldoffset" value="0.000">
+<input type="hidden" name="countentered" value="">
+<input type="hidden" name="countused" value="">
+<input type="hidden" name="sname" value="CO2 Incubator A (CO2)">
+<input type="hidden" name="s_sn" value="614635">
+<input type="hidden" name="stype" value="21">
+<div>&nbsp;</div>
+<table border="0" width="100%" cellpadding="0" cellspacing="0">
+  <tbody><tr>
+    <td nowrap="" align="left" class="footer" width="33%">&nbsp;</td>
+    <td nowrap="" align="center" class="footer" width="33%">Copyright © 2002-2007 ISENSIX, INC. All rights reserved. <a href="https://ics1.ca.isensix.com:7120/arms/tos.php">Terms of Service</a></td>
+    <td nowrap="" align="right" class="footer" width="33%">1.1.7&nbsp;(X20120709-1.1.7)</td>
+  </tr>
+</tbody></table>
+
+</form></body></html>

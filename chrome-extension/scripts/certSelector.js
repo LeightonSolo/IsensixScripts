@@ -5,7 +5,7 @@
 // ==UserScript==
 // @name         Cert Selector (ARMS, G2.0, G2.1, G3.0)
 // @namespace    https://github.com/LeightonSolo/IsensixScripts
-// @version      3.61
+// @version      3.62
 // @description  Selects certs automatically based on sensor type, highlight certs that you upload, autofill cert data on Guardian 2.1. 3.0, force 3.0 to take any amount of decimal points in cert values
 // @author       Leighton Solomon
 // @match        https://*/arms2/media/photo_manager.php*
@@ -77,6 +77,11 @@ let threePoint0 = false;
         }
         if(arms == 1){
             dropdown = document.querySelector("body > form > table > tbody > tr:nth-child(5) > td > table > tbody > tr:nth-child(1) > td > select");
+        }
+        // Verify-only sensors have no calibration certificate selector.
+        if(!dropdown){
+            console.log("No calibration certificate selector found; skipping certificate selection.");
+            return;
         }
         let selectedOption = dropdown.options[dropdown.selectedIndex];
         let options = dropdown.options;

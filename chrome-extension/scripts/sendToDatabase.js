@@ -5,7 +5,7 @@
 // ==UserScript==
 // @name         Calibration Capture - Send to Visualizer Database
 // @namespace    https://github.com/LeightonSolo/IsensixScripts
-// @version      3.65
+// @version      3.66
 // @description  Capture Isensix calibration and Live View data for the dashboard database.
 // @author       Leighton Solomon
 // @match        https://*/guardian/calibration/calsensor.php*
@@ -213,7 +213,8 @@ function normalizeType(raw) {
 
     const getValue = (label) => values.get(label.toLowerCase()) || null;
     const sensor_id = getValue('Sensor ID');
-    const calibrated_at = parseToISO(getValue('Date Calibrated'));
+    // Verify-only reports use Date Verified and omit certificate/reading rows.
+    const calibrated_at = parseToISO(getValue('Date Calibrated') || getValue('Date Verified'));
     if (!sensor_id || !calibrated_at) return null;
 
     const serial_number = getValue('Sensor Serial No.');
@@ -225,7 +226,7 @@ function normalizeType(raw) {
       zone: getValue('Zone'),
       cp_address: getValue('Address'),
       serial_number,
-      calibrated_by: getValue('Calibrated By'),
+      calibrated_by: getValue('Calibrated By') || getValue('Verified By'),
       calibrated_at,
       old_offset: parseFloatOrNull(getValue('Old Offset')),
       new_offset: parseFloatOrNull(getValue('New Offset')),

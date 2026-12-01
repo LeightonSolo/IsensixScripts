@@ -5,7 +5,7 @@
 // ==UserScript==
 // @name         Last 5 Calibrations Table and Meter Overlap Prevention (ARMS, G2.0, G2.1, G3.0)
 // @namespace    https://github.com/LeightonSolo/IsensixScripts
-// @version      2.53
+// @version      2.54
 // @description  Shows the last 5 calibrations you've done, highlights the calibration times if it overlaps with the same meter (WIP)
 // @author       Leighton Solomon
 // @match        https://*/arms2/calsetup.php
@@ -152,21 +152,18 @@ function createTable(append, addresses, names, certs, times) {
                 alert(BTN_CHECK);
             }*/
 
-            BTN_CHECK.addEventListener("click", (event) => { //wait for user to click sensor calibrated button
+            BTN_CHECK?.addEventListener("click", (event) => { //wait for user to click sensor calibrated button
 
                 let dropdown = document.getElementById("slCalibrationCertificate"); //Guardian 2.1 and 3.0
 
                 let selectedOption = "";
 
-                try { //try to use guardian 2.1, if error uses 2.0
-                    selectedOption = dropdown.options[dropdown.selectedIndex];
-                }
-                catch(err){
-                    dropdown = document.getElementById("cacert"); //guardian 2.0
-                    selectedOption = dropdown.options[dropdown.selectedIndex];
-                }
+                dropdown = dropdown || document.getElementById("cacert"); //guardian 2.0
+                selectedOption = dropdown?.options?.[dropdown.selectedIndex];
 
-                const tempCert = selectedOption.text;
+                const tempCert = selectedOption?.text;
+
+                if (!tempCert) return;
 
                 GM.setValue("tempCert", tempCert);
 
@@ -304,39 +301,18 @@ function createTable(append, addresses, names, certs, times) {
         }
         else if((document.URL).includes("calreport")){
 
-        const table = document.getElementsByTagName("table")[6];
-        let d = table.getElementsByTagName("tr")[14];
-        let check = d.getElementsByTagName("td")[0];
-        let cert = d.getElementsByTagName("td")[1];
-        let name = "";
-        let address = "";
-
-
-        for(var j = 0; j < table.getElementsByTagName("tr").length; j++){
-            try {
-                d = table.getElementsByTagName("tr")[j];
-                check = d.getElementsByTagName("td")[0];
-                if(check.innerHTML == "Nist Certificate"){
-                    cert = d.getElementsByTagName("td")[1];
-                }
-                else if(check.innerHTML == "Address"){
-                    address = d.getElementsByTagName("td")[1];
-                }
-                else if(check.innerHTML == "Sensor Name"){
-                    name = d.getElementsByTagName("td")[1];
-                }
-            }
-            catch(err){}
-
-        }
-
-        //cert.style.backgroundColor = '#00e1ff';
-
-        const report = document.getElementsByClassName("report")[0];
-        const d2 = report.getElementsByTagName("tr")[4];
-        const lastCal = d2.getElementsByTagName("td")[0];
-
-        //lastCal.style.backgroundColor = '#00e1ff';
+        const values = new Map();
+        document.querySelectorAll("tr").forEach(row => {
+            const label = row.querySelector("td.detailheader");
+            const value = row.querySelector("td.detailcell");
+            if (label && value) values.set(label.textContent.trim().toLowerCase(), value.textContent.trim());
+        });
+        const getValue = label => values.get(label.toLowerCase()) || "";
+        const certText = getValue("Nist Certificate") || "N/A";
+        const addressText = getValue("Address");
+        const nameText = getValue("Sensor Name");
+        const lastCalText = getValue("Date Calibrated") || getValue("Date Verified");
+        if (!lastCalText) return;
 
         let cert5 = await GM.getValue("cert4");
         GM.setValue("cert5", cert5);
@@ -346,7 +322,7 @@ function createTable(append, addresses, names, certs, times) {
         GM.setValue("cert3", cert3);
         let cert2 = await GM.getValue("cert1");
         GM.setValue("cert2", cert2);
-        GM.setValue("cert1", cert.innerHTML);
+        GM.setValue("cert1", certText);
 
 
         let address5 = await GM.getValue("address4");
@@ -357,7 +333,7 @@ function createTable(append, addresses, names, certs, times) {
         GM.setValue("address3", address3);
         let address2 = await GM.getValue("address1");
         GM.setValue("address2", address2);
-        GM.setValue("address1", address.innerHTML);
+        GM.setValue("address1", addressText);
 
 
         let name5 = await GM.getValue("name4");
@@ -368,7 +344,7 @@ function createTable(append, addresses, names, certs, times) {
         GM.setValue("name3", name3);
         let name2 = await GM.getValue("name1");
         GM.setValue("name2", name2);
-        GM.setValue("name1", name.innerHTML);
+        GM.setValue("name1", nameText);
 
         let lastCal5 = await GM.getValue("lastCal4");
         GM.setValue("lastCal5", lastCal5);
@@ -378,8 +354,8 @@ function createTable(append, addresses, names, certs, times) {
         GM.setValue("lastCal3", lastCal3);
         let lastCal2 = await GM.getValue("lastCal1");
         GM.setValue("lastCal2", lastCal2);
-        GM.setValue("lastCal1", lastCal.innerHTML);
-        localStorage.setItem("lastCal1", lastCal.innerHTML);
+        GM.setValue("lastCal1", lastCalText);
+        localStorage.setItem("lastCal1", lastCalText);
 
 
     }

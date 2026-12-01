@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Calibrated Checkmarks and Autocollapse Zones (ARMS, G2.0, G2.1, G3.0)
 // @namespace    https://github.com/LeightonSolo/IsensixScripts
-// @version      5.13
+// @version      5.14
 // @description  Shows which sensors have been calibrated on the live view using dashboard state with local fallback. Zones can be automatically collapsed when calibrated.
 // @match        https://*/arms2/index.php*
 // @match        https://*/arms2/
@@ -264,28 +264,17 @@ async function toggleZones(){
 
         if((document.URL).includes("/arms/calreport.php")){
 
-            const table = document.getElementsByTagName("table")[6];
-            let d = table.getElementsByTagName("tr")[14];
-            let check = d.getElementsByTagName("td")[0];
-            let sensorId = "";
-
-
-            for(let j = 0; j < table.getElementsByTagName("tr").length; j++){
-                try {
-                    d = table.getElementsByTagName("tr")[j];
-                    check = d.getElementsByTagName("td")[0];
-                    if(check.innerHTML == "Sensor ID"){
-                        sensorId = d.getElementsByTagName("td")[1].innerHTML;
-                    }
-                }
-                catch(err){}
-            }
-
-            const report = document.getElementsByClassName("report")[0];
-            const d2 = report.getElementsByTagName("tr")[4];
-            const lastCal = d2.getElementsByTagName("td")[0];
-
-            const parsed = Date.parse(lastCal.innerHTML) / 1000; //get a unix timestamp of the last calibration date (javascript works with milliseconds since epoch)
+            const values = new Map();
+            document.querySelectorAll("tr").forEach(row => {
+                const label = row.querySelector("td.detailheader");
+                const value = row.querySelector("td.detailcell");
+                if (label && value) values.set(label.textContent.trim().toLowerCase(), value.textContent.trim());
+            });
+            const sensorId = values.get("sensor id") || "";
+            const lastCal = values.get("date calibrated") || values.get("date verified") || "";
+            if (!sensorId || !lastCal) return;
+            const parsed = Date.parse(lastCal) / 1000; //get a unix timestamp of the last calibration date (milliseconds since epoch)
+            if (Number.isNaN(parsed)) return;
 
             if(((Date.now() / 1000) - parsed) < rollingDays * 86400){ //determine if sensor is inside the rolling calibration window
                 //alert("past week");

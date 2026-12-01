@@ -5,7 +5,7 @@
 // ==UserScript==
 // @name         Autofill Calibration Times and Readings (ARMS, G2.0, G2.1, G3.0)
 // @namespace    https://github.com/LeightonSolo/IsensixScripts
-// @version      1.7
+// @version      1.8
 // @description  Will automatically input the current time into the times for your readings and update them dynamically, Autofills second two readings based on first. Works on ARMS, G2.0, G2.1, and G3.0
 // @author       Leighton Solomon
 // @match        https://*/arms/admin/index.php*mode=11*
@@ -94,9 +94,11 @@ let threePoint0 = false;
             let time2 = convertTo4Digits(new Date(now.getTime() + 120000));
             let time3 = convertTo4Digits(new Date(now.getTime() + 180000));
 
-            time1box.value = time1;
-            time2box.value = time2;
-            time3box.value = time3;
+            if (time1box && time2box && time3box) {
+                time1box.value = time1;
+                time2box.value = time2;
+                time3box.value = time3;
+            }
     }
 
 

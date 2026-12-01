@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Isensix Calibration Catcher (G2.0, G2.1, G3.0)
 // @namespace    https://github.com/LeightonSolo/IsensixScripts
-// @version      4.36
+// @version      4.37
 // @description  Catch calibration mistakes for Isensix Guardian servers (3.0 support in Beta)
 // @author       Leighton Solomon
 // @match        https://*/arms2/calibration/calsensor.php?*
@@ -59,21 +59,10 @@
             dateObj.appendChild(dateWarning);
         }
 
-    let dropdown = document.getElementById("slCalibrationCertificate"); //get cert information to determine if verify only, Guardian 2.1
-
-    let selectedOption = "";
-
-    //if((document.URL).includes("calsensor.php?")){
-
-                try { //try to use guardian 2.1, if error uses 2.0
-                    selectedOption = dropdown.options[dropdown.selectedIndex];
-                }
-                catch(err){
-                    dropdown = document.getElementById("cacert"); //guardian 2.0
-                    selectedOption = dropdown.options[dropdown.selectedIndex];
-                }
-
-                const cert = selectedOption.text;
+    let dropdown = document.getElementById("slCalibrationCertificate")
+        || document.getElementById("cacert"); // Guardian 2.1/2.0; absent for Verify-only
+    const selectedOption = dropdown?.options?.[dropdown.selectedIndex];
+    const cert = selectedOption?.text ?? "";
 
 
     let threeType = "";
@@ -133,6 +122,18 @@
         serialObj.style.color="#ff0000";
     }
 
+    const verifyButton = document.getElementById("BTN_CHECK")
+        || Array.from(document.querySelectorAll('input[type="submit"], button'))
+            .find(button => button.value?.trim().toLowerCase() === "verify"
+                || button.textContent?.trim().toLowerCase() === "verify");
+    if (verifyButton?.value?.trim().toLowerCase() === "verify"
+        || verifyButton?.textContent?.trim().toLowerCase() === "verify"
+        || !document.getElementById("offset")) {
+        type = "VerifyOnly";
+        allowOffset = "N/A";
+        serialObj.style.color="#008000";
+    }
+
     const sensorText = document.createTextNode(" \u00A0 \u00A0 Sensor Type Detected: " + type + "  \u00A0 \u00A0 \u00A0 Allowed Offset: " + allowOffset);
 
     console.log("Sensor Type Detected: " + type);
@@ -186,7 +187,7 @@
     let correctCannedProper = false;
     let correctCannedReplaced = false;
 
-    BTN_CHECK.addEventListener("click", (event) => { //wait for user to click sensor calibrated button
+    BTN_CHECK?.addEventListener("click", (event) => { //wait for user to click sensor calibrated or verify button
 
         for(var i = 0; i < checkBoxes.length; i++){ //go through all canned messages and make sure you have selected at least one, check failure, and check correct type of failure message
             if(checkBoxes[i].parentElement.textContent.trim().toLowerCase() == failText){
@@ -214,7 +215,7 @@
         }
 
 
-        const offset = document.getElementById("offset").value; //get value of offset entered
+        const offset = document.getElementById("offset")?.value ?? ""; //get value of offset entered
         if(!failed){
 
             if(firstClick && (type == "RE" || type == "RM") && (offset >= 1.5 || offset <= -1.5)){

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Isensix Calibration Catcher (ARMS)
 // @namespace    https://github.com/LeightonSolo/IsensixScripts
-// @version      2.62
+// @version      2.63
 // @description  Catch calibration mistakes for Isensix ARMS servers
 // @author       Leighton Solomon
 // @match        https://*/arms/admin/sensorcal.php
@@ -83,6 +83,15 @@
         type = "UNKNOWN FROM SERIAL";
         allowOffset = "?";
         serialObj.style.color="#ff0000";
+    }
+
+    const verifyButton = Array.from(document.getElementsByName("submit"))
+        .find(button => button.value.trim().toLowerCase() === "verify");
+    const verifyOnlyPage = Boolean(verifyButton) || !document.getElementsByName("newoffset")[0];
+    if (verifyOnlyPage) {
+        type = "VerifyOnly";
+        allowOffset = "N/A";
+        serialObj.style.color="#008000";
     }
 
     const sensorText = document.createTextNode(" \u00A0 \u00A0 Sensor Type Detected: " + type + "  \u00A0 \u00A0 \u00A0 Allowed Offset: " + allowOffset);
@@ -172,7 +181,7 @@
             return "";
         }
 
-        const offset = offsetInput.value.trim();
+        const offset = offsetInput?.value?.trim() ?? "";
         if ((type == "RE" || type == "RM") && (offset >= 1.5 || offset <= -1.5)) {
             return "Warning: The offset entered (" + offset + ") is greater than or equal to the allowable offset for RE/RM (±1.5°C)";
         }
@@ -208,13 +217,13 @@
         if (!warningText) {
             offsetWarningRow?.remove();
             offsetWarningRow = null;
-            offsetInput.style.color = "";
-            offsetInput.style.fontWeight = "";
+            offsetInput?.style && (offsetInput.style.color = "");
+            offsetInput?.style && (offsetInput.style.fontWeight = "");
             return "";
         }
 
-        offsetInput.style.color = "#ff0000";
-        offsetInput.style.fontWeight = "bold";
+        offsetInput?.style && (offsetInput.style.color = "#ff0000");
+        offsetInput?.style && (offsetInput.style.fontWeight = "bold");
         if (warningTable && !offsetWarningRow) {
             offsetWarningRow = document.createElement("tr");
             const warningCell = document.createElement("td");
@@ -230,11 +239,11 @@
         return warningText;
     }
 
-    offsetInput.addEventListener("input", renderOffsetWarning);
+    offsetInput?.addEventListener("input", renderOffsetWarning);
     checkBoxes.forEach(checkbox => checkbox.addEventListener("change", renderOffsetWarning));
     renderOffsetWarning();
 
-    BTN_CHECK.addEventListener("click", (event) => { //wait for user to Set Sensor Offset button
+    BTN_CHECK?.addEventListener("click", (event) => { //wait for user to Set Sensor Offset or Verify button
         canSelected = false;
         failed = false;
         replaced = false;
