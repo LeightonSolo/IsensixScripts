@@ -5,7 +5,7 @@
 // ==UserScript==
 // @name         Autofill Calibration Times and Readings (ARMS, G2.0, G2.1, G3.0)
 // @namespace    https://github.com/LeightonSolo/IsensixScripts
-// @version      1.8
+// @version      1.9
 // @description  Will automatically input the current time into the times for your readings and update them dynamically, Autofills second two readings based on first. Works on ARMS, G2.0, G2.1, and G3.0
 // @author       Leighton Solomon
 // @match        https://*/arms/admin/index.php*mode=11*
@@ -62,6 +62,25 @@ let threePoint0 = false;
     }
     catch(err){}
 
+function parseArmsLastCalibration(value) {
+    if (!value) return null;
+    const normalized = value.trim().replace(/(\d)(am|pm)$/i, "$1 $2");
+    let parsed = new Date(normalized);
+    if (!Number.isNaN(parsed.getTime())) return parsed;
+
+    const match = normalized.match(/^(?:[A-Za-z]+,\s*)?([A-Za-z]+)\s+(\d{1,2}),\s*(\d{4})\s+(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(am|pm)$/i);
+    if (!match) return null;
+    const months = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"];
+    const month = months.indexOf(match[1].toLowerCase());
+    if (month < 0) return null;
+
+    let hour = Number(match[4]);
+    if (match[7].toLowerCase() === "pm" && hour !== 12) hour += 12;
+    if (match[7].toLowerCase() === "am" && hour === 12) hour = 0;
+    parsed = new Date(Number(match[3]), month, Number(match[2]), hour, Number(match[5]), Number(match[6] || 0));
+    return Number.isNaN(parsed.getTime()) ? null : parsed;
+}
+
 
 
 (async () => {
@@ -77,16 +96,16 @@ let threePoint0 = false;
             return;
          }
 
-            const lastCalTime = localStorage.getItem("lastCal1");
-            let now = new Date(lastCalTime);
-
             const actualNow = new Date();
+            const lastCalTime = localStorage.getItem("lastCal1");
+            let now = parseArmsLastCalibration(lastCalTime);
 
+            if (!now) now = new Date(actualNow.getTime() - 120000);
             let diff = actualNow - now;
             let diffInMinutes = diff / 1000 / 60;
             //let minutes = now.getMinutes() + 1;
 
-        if (diffInMinutes > 30) { //if more than 30 minutes in past, just use current time to calibrate
+        if (diffInMinutes > 30 || diffInMinutes < -5) { // stale or future history: use current time
             now = new Date(actualNow.getTime() - 120000);
         }
 
